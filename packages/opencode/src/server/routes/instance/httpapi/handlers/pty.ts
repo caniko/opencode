@@ -71,7 +71,10 @@ export const ptyHandlers = HttpApiBuilder.group(InstanceHttpApi, "pty", (handler
     const create = Effect.fn("PtyHttpApi.create")(function* (ctx: { payload: typeof Pty.CreateInput.Type }) {
       const cwd = ctx.payload.cwd || (yield* InstanceState.context).directory
       const base = yield* Effect.promise((signal) => Direnv.environment(cwd, process.env, signal))
-      const environment = yield* shellEnvironment(plugin, { cwd }, base)
+      const inherited = ctx.payload.env ? { ...base, ...ctx.payload.env } : base
+      const environment = yield* shellEnvironment(plugin, { cwd }, inherited, {
+        explicitEnv: ctx.payload.env,
+      })
       return yield* pty(
         Pty.Service.use((service) =>
           service.create(

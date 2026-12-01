@@ -21,7 +21,12 @@ export const layer = Layer.effect(
     function resolve(input: { directory: string; cwd: string; env?: Record<string, string> }) {
       return Effect.gen(function* () {
         const base = yield* Effect.promise((signal) => Direnv.environment(input.cwd, process.env, signal))
-        return yield* shellEnvironment(plugin, { cwd: input.cwd }, { ...base, ...input.env })
+        return yield* shellEnvironment(
+          plugin,
+          { cwd: input.cwd },
+          { ...base, ...input.env },
+          { explicitEnv: input.env },
+        )
       })
     }
   }),
